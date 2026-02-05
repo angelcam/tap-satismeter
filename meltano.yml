@@ -1,0 +1,43 @@
+send_anonymous_usage_stats: true
+project_id: "tap-satismeter"
+default_environment: test
+requires_meltano: ">=4.0"
+environments:
+- name: test
+plugins:
+  extractors:
+  - name: "tap-satismeter"
+    namespace: "tap_satismeter"
+    pip_url: -e .
+    capabilities:
+    - state
+    - catalog
+    - discover
+    - about
+    - stream-maps
+    - structured-logging
+
+    settings:
+    - name: api_key
+      kind: password
+      label: API Key
+      description: SatisMeter API key for authentication
+      sensitive: true
+
+    - name: project_id
+      kind: string
+      label: Project ID
+      description: The SatisMeter project ID to fetch data from
+
+    - name: start_date
+      kind: date_iso8601
+      label: Start Date
+      description: ISO-8601 date for initial sync. Default is 30 days ago if not specified.
+
+    settings_group_validation:
+    - [api_key, project_id]
+
+  loaders:
+  - name: target-jsonl
+    variant: andyh1203
+    pip_url: target-jsonl
