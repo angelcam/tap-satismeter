@@ -136,4 +136,4 @@ class AnswersStream(SatismeterStream):
 
     def get_records(self, context: Context | None) -> Iterable[dict]:
         if context:
-            yield context
+            yield dict(context)
