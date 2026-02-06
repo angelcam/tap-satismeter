@@ -38,6 +38,7 @@ def test_tap_discover():
     stream_names = [stream["stream"] for stream in catalog.get("streams", [])]
     assert "surveys" in stream_names
     assert "responses" in stream_names
+    assert "answers" in stream_names
 
 
 def test_tap_config_validation():
@@ -73,8 +74,22 @@ def test_responses_stream_schema():
     assert responses_stream.replication_key == "created"
     assert "id" in responses_stream.schema["properties"]
     assert "created" in responses_stream.schema["properties"]
-    assert "answers" in responses_stream.schema["properties"]
     assert "user" in responses_stream.schema["properties"]
+
+
+def test_answers_stream_schema():
+    tap = TapSatismeter(config=SAMPLE_CONFIG)
+    streams = tap.discover_streams()
+
+    answers_stream = next((s for s in streams if s.name == "answers"), None)
+    assert answers_stream is not None
+    assert answers_stream.replication_key is None
+    assert "response_id" in answers_stream.schema["properties"]
+    assert "answer_id" in answers_stream.schema["properties"]
+    assert "label" in answers_stream.schema["properties"]
+    assert "value" in answers_stream.schema["properties"]
+    assert "type" in answers_stream.schema["properties"]
+    assert "metric" in answers_stream.schema["properties"]
 
 
 def test_surveys_stream_schema():

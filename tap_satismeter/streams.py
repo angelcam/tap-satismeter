@@ -9,6 +9,8 @@ from singer_sdk import typing as th
 from tap_satismeter.client import SatismeterIncrementalStream, SatismeterStream
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from singer_sdk.helpers.types import Context
 
 
@@ -43,18 +45,6 @@ class ResponsesStream(SatismeterIncrementalStream):
         th.Property("project", th.StringType),
         th.Property("campaign", th.StringType),
         th.Property("created", th.DateTimeType),
-        th.Property(
-            "answers",
-            th.ArrayType(
-                th.ObjectType(
-                    th.Property("label", th.StringType),
-                    th.Property("id", th.StringType),
-                    th.Property("value", th.CustomType({"type": ["string", "integer", "number"]})),
-                    th.Property("type", th.StringType),
-                    th.Property("metric", th.StringType),
-                )
-            ),
-        ),
         th.Property(
             "user",
             th.ObjectType(
@@ -102,3 +92,48 @@ class ResponsesStream(SatismeterIncrementalStream):
             params["startDate"] = start_date
 
         return params
+
+    def generate_child_contexts(
+        self,
+        record: dict,
+        context: Context | None,
+    ) -> Iterable[dict | None]:
+        response_id = record.get("id")
+        answers = record.get("answers", [])
+
+        for answer in answers:
+            yield {
+                "response_id": response_id,
+                "answer_id": answer.get("id"),
+                "label": answer.get("label"),
+                "value": answer.get("value"),
+                "type": answer.get("type"),
+                "metric": answer.get("metric"),
+            }
+
+
+class AnswersStream(SatismeterStream):
+    name = "answers"
+    primary_keys = ("response_id", "answer_id")
+    replication_key = None
+
+    parent_stream_type = ResponsesStream
+    ignore_parent_replication_key = True
+    state_partitioning_keys: list[str] = []
+
+    schema = th.PropertiesList(
+        th.Property("response_id", th.StringType, required=True),
+        th.Property("answer_id", th.StringType, required=True),
+        th.Property("label", th.StringType),
+        th.Property("value", th.CustomType({"type": ["string", "integer", "number", "null"]})),
+        th.Property("type", th.StringType),
+        th.Property("metric", th.StringType),
+    ).to_dict()
+
+    @property
+    def path(self) -> str:  # type: ignore[override]
+        return ""
+
+    def get_records(self, context: Context | None) -> Iterable[dict]:
+        if context:
+            yield context

@@ -13,10 +13,11 @@ Built with the [Meltano Tap SDK](https://sdk.meltano.com) for Singer Taps.
 
 ## Supported Streams
 
-| Stream | Replication | Description |
-|--------|-------------|-------------|
-| `surveys` | Full | List of all surveys (campaigns) in the project |
-| `responses` | Incremental | Survey responses with user info, answers, and metadata |
+| Stream | Replication | Parent | Description |
+|--------|-------------|--------|-------------|
+| `surveys` | Full | - | List of all surveys (campaigns) in the project |
+| `responses` | Incremental | - | Survey responses with user info and metadata |
+| `answers` | Full | `responses` | Individual answers extracted from each response |
 
 ## Installation
 

@@ -7,7 +7,7 @@ import sys
 from singer_sdk import Tap
 from singer_sdk import typing as th
 
-from tap_satismeter.streams import ResponsesStream, SurveysStream
+from tap_satismeter.streams import AnswersStream, ResponsesStream, SurveysStream
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -49,6 +49,7 @@ class TapSatismeter(Tap):
         return [
             SurveysStream(self),
             ResponsesStream(self),
+            AnswersStream(self),
         ]
 
 
