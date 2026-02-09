@@ -87,7 +87,7 @@ class ResponsesStream(SatismeterIncrementalStream):
     ) -> dict[str, Any]:
         params = super().get_url_params(context, next_page_token)
 
-        start_date = self.config.get("start_date")
+        start_date = self.get_starting_timestamp(context) or self.config.get("start_date")
         if start_date and "startDate" not in params:
             params["startDate"] = start_date
 
