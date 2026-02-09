@@ -125,7 +125,7 @@ class AnswersStream(SatismeterStream):
         th.Property("response_id", th.StringType, required=True),
         th.Property("answer_id", th.StringType, required=True),
         th.Property("label", th.StringType),
-        th.Property("value", th.CustomType({"type": ["string", "integer", "number", "null"]})),
+        th.Property("value", th.StringType),
         th.Property("type", th.StringType),
         th.Property("metric", th.StringType),
     ).to_dict()
